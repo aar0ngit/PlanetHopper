@@ -11,37 +11,34 @@ const showToast = function (title, message, type = 'danger') {
     if (!container) {
         container = document.createElement('div');
         container.id = 'globalToastContainer';
-        container.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;';
         document.body.appendChild(container);
     }
 
     const toast = document.createElement('div');
-    toast.className = `alert alert-${type} glass-card border-0 animate-fade shadow-lg text-white mb-0`;
-    toast.style.minWidth = '300px';
-    toast.style.backgroundColor = type === 'danger' ? 'rgba(220, 53, 69, 0.9)' : 'rgba(13, 110, 253, 0.9)';
+    toast.className = `ph-toast toast-${type}`;
 
     toast.innerHTML = `
-        <div class="d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center">
-                <strong class="me-2"></strong>
+        <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="fw-bold small mb-1" data-toast-title></div>
+                <div class="small text-secondary-soft" data-toast-msg></div>
             </div>
-            <button type="button" class="btn-close btn-close-white small" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white small" aria-label="Close" style="font-size: 0.65rem; margin-top: 2px;"></button>
         </div>
-        <div class="small mt-1 opacity-75"></div>
+        <div class="ph-toast-bar"></div>
     `;
-    toast.querySelector('strong').textContent = title;
-    toast.querySelector('.small.mt-1').textContent = message;
+    toast.querySelector('[data-toast-title]').textContent = title;
+    toast.querySelector('[data-toast-msg]').textContent = message;
     toast.querySelector('.btn-close').addEventListener('click', () => toast.remove());
 
     container.appendChild(toast);
 
-    // Auto remove
     setTimeout(() => {
-        toast.style.transition = 'opacity 1s ease, transform 1s ease';
+        toast.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
         toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        setTimeout(() => toast.remove(), 1000);
-    }, 10000);
+        toast.style.transform = 'translateX(24px)';
+        setTimeout(() => toast.remove(), 350);
+    }, 6000);
 };
 
 // simple error alert

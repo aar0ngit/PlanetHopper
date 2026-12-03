@@ -4,9 +4,9 @@ import { fetchMethod } from './query/api.js';
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
     const alertPlaceholder = document.getElementById('alertPlaceholder');
+    const submitBtn = document.getElementById('registerSubmitBtn');
 
     if (registerForm) {
-        // form submission
         registerForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
@@ -19,36 +19,43 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const userData = {
-                username: document.getElementById('username').value,
-                email: document.getElementById('email').value,
+                username: document.getElementById('username').value.trim(),
+                email: document.getElementById('email').value.trim(),
                 password: password
             };
 
-            const callback = (error, data) => {
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Enlisting...';
+            }
+
+            const callback = (error) => {
                 if (error) {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Enlist Now';
+                    }
                     showAlert('danger', error.message || 'Registration failed');
                 } else {
-                    showAlert('success', 'Enlistment complete! Redirecting to login...');
+                    showAlert('success', 'Enlistment complete! Redirecting to sign in...');
                     setTimeout(() => {
                         window.location.href = 'login.html';
-                    }, 1500);
+                    }, 1200);
                 }
             };
             registerUser(userData, callback);
         });
     }
 
-    // display status alert
     function showAlert(type, message) {
         if (!alertPlaceholder) return;
-        alertPlaceholder.innerHTML = `
-            <div class="alert alert-${type} glass-card border-0 animate-fade" role="alert">
-                ${message}
-            </div>
-        `;
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} border-0 animate-fade mb-3`;
+        alert.setAttribute('role', 'alert');
+        alert.textContent = message;
+        alertPlaceholder.replaceChildren(alert);
     }
 
-    // record new user
     function registerUser(data, callback) {
         const innerCallback = (status, ok, responseData) => {
             if (!ok) {

@@ -3,20 +3,28 @@
 document.querySelectorAll('[data-guest]').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
         e.preventDefault();
-        const label = btn.textContent;
+        const originalHTML = btn.innerHTML;
         btn.disabled = true;
-        btn.textContent = 'Preparing your ship...';
+        btn.textContent = 'Preparing ship...';
         try {
             const res = await fetch('/api/users/guest', { method: 'POST' });
             if (!res.ok) throw new Error();
             const data = await res.json();
             localStorage.setItem('token', data.token);
-            localStorage.setItem('refreshToken', data.refreshToken);
+            if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
             window.location.href = 'planets.html';
         } catch (err) {
             btn.disabled = false;
-            btn.textContent = label;
-            alert('Could not start a guest session. Please try again.');
+            btn.innerHTML = originalHTML;
+            const alertBox = document.getElementById('alertPlaceholder');
+            if (alertBox) {
+                const div = document.createElement('div');
+                div.className = 'alert alert-danger border-0 animate-fade mb-3';
+                div.textContent = 'Could not start a guest session. Please try again.';
+                alertBox.replaceChildren(div);
+            } else {
+                alert('Could not start a guest session. Please try again.');
+            }
         }
     });
 });

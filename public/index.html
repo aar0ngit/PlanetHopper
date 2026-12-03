@@ -1,4 +1,4 @@
-<!-- 
+<!--
 P2509361
 Aaron Tan
 DIT/FT/1B/08
@@ -9,9 +9,9 @@ DIT/FT/1B/08
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planet Hopper - Wellness Gaming Adventure</title>
+    <title>Planet Hopper - Wellness Challenge App and Browser Runner</title>
     <meta name="description"
-        content="Embark on an interstellar wellness journey. Complete health challenges, earn credits, and explore the galaxy in this unique fitness gaming experience.">
+        content="Complete real-life wellness challenges to earn credits, gear up with Shields and Nitro Boosts, and run across five planets.">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="css/styles.css" rel="stylesheet">
 </head>
@@ -19,181 +19,231 @@ DIT/FT/1B/08
 <body>
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark mb-4 sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="index.html">Planet Hopper</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand" href="index.html">
+                <span class="ph-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="7.5" fill="#f59e0b" />
+                        <ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(-24 16 16)" stroke="#38bdf8" stroke-width="2" />
+                        <circle cx="27" cy="11" r="2.2" fill="#f3f6fb" />
+                    </svg>
+                </span>
+                Planet Hopper
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-center">
-                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
-                    <li class="nav-item ms-lg-3"><a class="btn btn-outline-light btn-sm px-4" href="login.html">Sign
-                            In</a></li>
-                    <li class="nav-item ms-2"><a class="btn btn-primary btn-sm px-4" href="register.html">Get
-                            Started</a></li>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="#planets">Planets</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">How it works</a></li>
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                        <a class="btn btn-outline-light btn-sm px-3 py-2" href="login.html">Sign in</a>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <button type="button" class="btn btn-primary btn-sm px-3 py-2" data-guest>Play as guest</button>
+                    </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- HERO SECTION -->
-    <section class="hero-section container">
-        <div class="floating-planet planet-1"></div>
-        <div class="floating-planet planet-2"></div>
-        <div class="floating-planet planet-3"></div>
-
-        <div class="row align-items-center">
-            <div class="col-lg-7 animate-fade">
-                <h1 class="hero-title mb-4">Your Space Journey<br>Across the Stars</h1>
-                <p class="hero-subtitle text-muted mb-5">
-                    Go on an interstellar adventure!
-                    Beat and create challenges
-                    and dominate every planet!
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="register.html" class="btn btn-primary cta-btn">
-                        Start Your Mission
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="ms-2"
-                            viewBox="0 0 16 16">
-                            <path fill-rule="evenodd"
-                                d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-                        </svg>
-                    </a>
-                    <button type="button" class="btn cta-btn cta-btn-outline" data-guest>Play as guest</button>
+    <!-- HERO + PLAYABLE STAGE -->
+    <main class="container py-5">
+        <section class="ph-landing-hero mb-5">
+            <div class="row align-items-end g-4 mb-4">
+                <div class="col-lg-7">
+                    <h1 class="ph-game-title mb-3">Planet Hopper</h1>
+                    <p class="hero-subtitle mb-0">
+                        A wellness challenge app with a browser runner built in. Complete daily health challenges to
+                        earn credits, buy power-ups, and run five planets while dodging obstacles and a chaser.
+                    </p>
                 </div>
-                <p class="small text-muted mt-3 mb-0">No sign-up needed: guests start with 150 credits.</p>
-            </div>
-            <div class="col-lg-5 text-center mt-5 mt-lg-0 animate-fade" style="animation-delay: 0.2s;">
-                <div class="glass-panel p-5">
-                    <div class="planet-visual mx-auto mb-4" style="width: 180px; height: 180px; font-size: 3rem;">🚀
+                <div class="col-lg-5 d-flex flex-column align-items-lg-end gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary cta-btn" data-guest>
+                            Play as guest
+                        </button>
+                        <a href="register.html" class="btn cta-btn cta-btn-outline">
+                            Create account
+                        </a>
                     </div>
-                    <h2 class="h3 fw-bold mb-2">Ready for Launch?</h2>
-                    <p class="text-muted mb-0">Join many others on your cosmic exploration</p>
+                    <span class="small text-muted">No sign-up needed. Guest accounts start with 150 credits.</span>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <hr class="container my-5 opacity-25 border-top border-light">
-
-    <!-- FEATURES SECTION -->
-    <section id="features" class="container py-5">
-        <div class="text-center mb-5 animate-fade">
-            <h2 class="display-5 fw-bold mb-3">Power Up Your Health</h2>
-            <p class="text-muted lead">Gamify your wellness journey with exciting features</p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.1s;">
-                <div class="glass-card p-4 h-100 text-center">
-                    <div class="feature-icon bg-success bg-opacity-10 mx-auto">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
-                            class="text-success" viewBox="0 0 16 16">
-                            <path
-                                d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15" />
-                        </svg>
+            <!-- WIDE INTERACTIVE STAGE -->
+            <div class="ph-stage-shell">
+                <div class="ph-stage-viewport">
+                    <canvas id="heroDemoCanvas" aria-label="Interactive Planet Hopper runner preview"></canvas>
+                    <div class="ph-stage-corner ph-stage-tl">
+                        <span id="simPlanetLabel" class="fw-semibold">Terra</span>
+                        <span id="simSpeedLabel" class="ph-mono text-muted ms-2">300 px/s</span>
                     </div>
-                    <h3 class="h4 fw-bold mb-3">Wellness Challenges</h3>
-                    <p class="text-muted">Complete health-focused challenges created by the community. From daily
-                        steps to mindfulness exercises, every achievement earns you credits.</p>
-                </div>
-            </div>
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.2s;">
-                <div class="glass-card p-4 h-100 text-center">
-                    <div class="feature-icon bg-primary bg-opacity-10 mx-auto">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
-                            class="text-primary" viewBox="0 0 16 16">
-                            <path
-                                d="M6 .5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1H9v1.07a7.001 7.001 0 0 1 3.274 12.474l.601.602a.5.5 0 0 1-.707.708l-.746-.746A6.97 6.97 0 0 1 8 16a6.97 6.97 0 0 1-3.422-.892l-.746.746a.5.5 0 0 1-.707-.708l.602-.602A7.001 7.001 0 0 1 7 2.07V1h-.5A.5.5 0 0 1 6 .5m2.5 5a.5.5 0 0 0-1 0v3.362l-1.429 2.38a.5.5 0 1 0 .858.515l1.5-2.5A.5.5 0 0 0 8.5 9z" />
-                        </svg>
+                    <div class="ph-stage-corner ph-stage-tr ph-mono">
+                        Click stage to jump
                     </div>
-                    <h3 class="h4 fw-bold mb-3">Planet Missions</h3>
-                    <p class="text-muted">Use your earned credits to power exciting runner game missions across
-                        different planets. Dodge obstacles and collect rewards!</p>
                 </div>
-            </div>
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.3s;">
-                <div class="glass-card p-4 h-100 text-center">
-                    <div class="feature-icon bg-secondary bg-opacity-10 mx-auto">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
-                            class="text-secondary" viewBox="0 0 16 16">
-                            <path
-                                d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5M3.14 5l1.25 5h8.22l1.25-5zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0m9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0" />
-                        </svg>
+                <div class="ph-stage-bar">
+                    <div class="ph-planet-tabs" role="tablist" aria-label="Switch preview planet">
+                        <button type="button" class="ph-planet-tab is-active" data-sim-planet="0">01 Terra</button>
+                        <button type="button" class="ph-planet-tab" data-sim-planet="1">02 Frost</button>
+                        <button type="button" class="ph-planet-tab" data-sim-planet="2">03 Magma</button>
+                        <button type="button" class="ph-planet-tab" data-sim-planet="3">04 Cyber</button>
+                        <button type="button" class="ph-planet-tab" data-sim-planet="4">05 Void</button>
                     </div>
-                    <h3 class="h4 fw-bold mb-3">Galactic Shop</h3>
-                    <p class="text-muted">Spend your hard-earned credits on powerful consumables. Nitro boosts,
-                        shields, and more to help you conquer tougher planets.</p>
+                    <div class="d-none d-md-flex align-items-center gap-3 small text-muted ph-mono">
+                        <span><span class="ph-kbd me-1">SPACE</span> Jump</span>
+                        <span><span class="ph-kbd me-1">↓</span> Duck / Slam</span>
+                        <span><span class="ph-kbd me-1">1-4</span> Items</span>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <hr class="container my-5 opacity-25 border-top border-light">
+        <!-- FIVE PLANETS -->
+        <section id="planets" class="py-5 ph-reveal">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">Five planets in order</h2>
+                    <p class="text-muted small mb-0">Clear each 30-second run to unlock the next world and set a leaderboard time.</p>
+                </div>
+                <span class="small text-muted ph-mono">Select a world to preview above</span>
+            </div>
 
-    <!-- HOW IT WORKS SECTION -->
-    <section id="how-it-works" class="container py-5">
-        <div class="text-center mb-5 animate-fade">
-            <h2 class="display-5 fw-bold mb-3">How It Works</h2>
-            <p class="text-muted lead">Three simple steps to galactic wellness</p>
-        </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3">
+                <div class="col">
+                    <div class="ph-sector-card" style="--sector-accent: var(--planet-1);" data-sector-pick="0">
+                        <div class="ph-sector-thumb" style="background-image: url('/images/planets/terra_bg.png');">
+                            <span class="ph-sector-badge">01</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h6 fw-bold mb-0">Terra</h3>
+                                <span class="ph-mono small text-success">300 px/s</span>
+                            </div>
+                            <p class="small text-muted mb-0">Grassy starting world to learn jump and duck timing.</p>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="row g-4 justify-content-center">
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.1s;">
-                <div class="glass-panel p-4 text-center h-100">
-                    <div class="stats-number mb-2">1</div>
-                    <h3 class="h5 fw-bold mb-2">Complete Challenges</h3>
-                    <p class="text-muted small mb-0">Accept wellness challenges and track your real-world health
-                        activities</p>
+                <div class="col">
+                    <div class="ph-sector-card" style="--sector-accent: var(--planet-2);" data-sector-pick="1">
+                        <div class="ph-sector-thumb" style="background-image: url('/images/planets/frost_bg.png');">
+                            <span class="ph-sector-badge">02</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h6 fw-bold mb-0">Frost</h3>
+                                <span class="ph-mono small text-accent">400 px/s</span>
+                            </div>
+                            <p class="small text-muted mb-0">Faster icy ridges with tall energy barriers added in.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="ph-sector-card" style="--sector-accent: var(--planet-3);" data-sector-pick="2">
+                        <div class="ph-sector-thumb" style="background-image: url('/images/planets/magma_bg.png');">
+                            <span class="ph-sector-badge">03</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h6 fw-bold mb-0">Magma</h3>
+                                <span class="ph-mono small text-primary">500 px/s</span>
+                            </div>
+                            <p class="small text-muted mb-0">Volcanic terrain with spinning saws and seeker darts.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="ph-sector-card" style="--sector-accent: var(--planet-4);" data-sector-pick="3">
+                        <div class="ph-sector-thumb" style="background-image: url('/images/planets/cyber_bg.png');">
+                            <span class="ph-sector-badge">04</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h6 fw-bold mb-0">Cyber</h3>
+                                <span class="ph-mono small" style="color: var(--planet-4);">600 px/s</span>
+                            </div>
+                            <p class="small text-muted mb-0">High-speed neon skyline where Shields and Nitro pay off.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="ph-sector-card" style="--sector-accent: var(--planet-5);" data-sector-pick="4">
+                        <div class="ph-sector-thumb" style="background-image: url('/images/planets/void_bg.png');">
+                            <span class="ph-sector-badge">05</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h6 fw-bold mb-0">Void</h3>
+                                <span class="ph-mono small" style="color: var(--planet-5);">1000 px/s</span>
+                            </div>
+                            <p class="small text-muted mb-0">Final gauntlet at full speed with minimal margin for error.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.2s;">
-                <div class="glass-panel p-4 text-center h-100">
-                    <div class="stats-number mb-2">2</div>
-                    <h3 class="h5 fw-bold mb-2">Earn Credits</h3>
-                    <p class="text-muted small mb-0">Get rewarded with galactic credits for every challenge you
-                        complete</p>
+        </section>
+
+        <!-- HOW IT WORKS (clean editorial 3-column strip, no SaaS cards) -->
+        <section id="about" class="py-5 ph-reveal">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="ph-editorial-col">
+                        <span class="ph-mono small text-muted d-block mb-2">01 / Wellness Hub</span>
+                        <h3 class="h5 fw-bold mb-2">Earn credits off-screen</h3>
+                        <p class="text-muted small mb-0">
+                            Complete community health challenges like walking outside, sleeping 7+ hours, or tidying
+                            your desk, or post your own challenges for other players.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ph-editorial-col">
+                        <span class="ph-mono small text-muted d-block mb-2">02 / Shop and Loadout</span>
+                        <h3 class="h5 fw-bold mb-2">Gear up before a run</h3>
+                        <p class="text-muted small mb-0">
+                            Spend credits on Shields and 5-second Nitro Boosts, slot up to four items before dropping
+                            in, and customize your runner color or upload a skin image.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ph-editorial-col">
+                        <span class="ph-mono small text-muted d-block mb-2">03 / Runner and Leaderboards</span>
+                        <h3 class="h5 fw-bold mb-2">Server-checked finishes</h3>
+                        <p class="text-muted small mb-0">
+                            Jump spikes, saws, and pylons; duck under drones, darts, and laser gates. Each run uses a
+                            signed game token so leaderboard times are verified server-side.
+                        </p>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-4 animate-fade" style="animation-delay: 0.3s;">
-                <div class="glass-panel p-4 text-center h-100">
-                    <div class="stats-number mb-2">3</div>
-                    <h3 class="h5 fw-bold mb-2">Explore Planets</h3>
-                    <p class="text-muted small mb-0">Use credits to play missions and unlock new worlds across the
-                        galaxy</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <hr class="container my-5 opacity-25 border-top border-light">
-
-    <!-- CTA SECTION -->
-    <section class="container py-5 mb-5">
-        <div class="glass-panel p-5 text-center animate-fade">
-            <h2 class="display-6 fw-bold mb-3">Ready to Begin Your Journey?</h2>
-            <p class="text-muted lead mb-4">Join the Planet Hopper community and transform your wellness routine
-                into an epic adventure.</p>
-            <a href="register.html" class="btn btn-primary cta-btn">
-                Create Free Account
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="ms-2"
-                    viewBox="0 0 16 16">
-                    <path fill-rule="evenodd"
-                        d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-                </svg>
-            </a>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <!-- FOOTER -->
-    <footer class="container py-4 text-center">
-        <p class="text-muted small mb-0">© 2026 Planet Hopper. Built for wellness commanders everywhere.</p>
+    <footer class="container py-4 border-top border-white border-opacity-10">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+            <span>Planet Hopper by Aaron Tan</span>
+            <div class="d-flex gap-3">
+                <a href="login.html" class="text-muted text-decoration-none">Sign in</a>
+                <a href="register.html" class="text-muted text-decoration-none">Register</a>
+                <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" data-guest>Play as guest</button>
+            </div>
+        </div>
     </footer>
 
+    <script src="js/motion.js"></script>
     <script src="js/index.js"></script>
     <script src="js/guest.js"></script>
+    <script src="js/heroDemo.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

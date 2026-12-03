@@ -1,5 +1,13 @@
 import { fetchInventory as apiFetchInventory } from './query/api.js';
 
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -7,14 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // logout handler
     document.getElementById('logoutBtn').addEventListener('click', function (e) {
         e.preventDefault();
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
         window.location.href = 'index.html';
     });
 
-    // decode user id
     let userId;
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -27,50 +34,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const inventoryList = document.getElementById('inventoryList');
     const alertPlaceholder = document.getElementById('alertPlaceholder');
 
-    // load inventory
-    const callback = (err, items) => {
+    apiFetchInventory(userId, token, (err, items) => {
         if (err) {
-            showAlert('danger', 'Bio-metric scan failed: ' + err.message);
-            inventoryList.innerHTML = '<div class="col-12 text-center text-muted">Uplink lost.</div>';
+            showAlert('danger', 'Hangar scan failed: ' + err.message);
+            inventoryList.innerHTML = '<div class="col-12 text-center text-muted py-4">Uplink lost.</div>';
             return;
         }
-        renderInventory(items);
-    };
-    apiFetchInventory(userId, token, callback);
+        renderInventory(items || []);
+    });
 
-    // display items in grid
     function renderInventory(items) {
         inventoryList.innerHTML = '';
 
         if (items.length === 0) {
             inventoryList.innerHTML = `
                 <div class="col-12 text-center py-5">
-                    <p class="text-muted">Bay is empty. No mission assets detected.</p>
-                    <a href="shop.html" class="btn btn-sm btn-outline-primary">Browse Black Market</a>
+                    <div class="feature-icon mx-auto mb-3" style="background: rgba(255,255,255,0.04); color: var(--text-muted);">
+                        <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                    <p class="text-muted mb-3">Hangar bay is empty. No mission equipment stocked yet.</p>
+                    <a href="shop.html" class="btn btn-sm btn-outline-accent px-4 py-2">Browse Galactic Shop</a>
                 </div>
             `;
             return;
         }
 
-        items.forEach(item => {
+        items.forEach((item, idx) => {
             const col = document.createElement('div');
-            col.className = 'col-md-6 col-lg-4';
+            col.className = 'col-md-6 col-lg-4 animate-fade';
+            col.style.animationDelay = `${idx * 70}ms`;
             col.innerHTML = `
-                <div class="glass-card p-4 h-100">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="bg-secondary bg-opacity-25 rounded-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
-                            ${item.icon_class ?
-                    `<i class="${item.icon_class}" style="font-size: 1.8rem; color: var(--accent);"></i>` :
-                    `<i class="bi bi-box-fill" style="font-size: 1.8rem; color: var(--accent);"></i>`
-                }
+                        <div class="feature-icon mb-0" style="width: 52px; height: 52px; background: var(--accent-soft); color: var(--accent);">
+                            <i class="bi ${item.icon_class ? escapeHtml(item.icon_class) : 'bi-box-fill'} fs-4"></i>
                         </div>
-                        <div class="text-accent fw-bold fs-4">x${item.quantity}</div>
+                        <div class="text-primary fw-bold fs-4 ph-mono">x${item.quantity}</div>
                     </div>
-                    <h5 class="fw-bold mb-1">${item.name}</h5>
-                    <p class="text-muted small mb-3">${item.description || 'Sealed asset.'}</p>
-                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light border-opacity-10">
-                        <span class="badge bg-primary bg-opacity-10 text-primary small text-uppercase">${item.effect_type}</span>
-                        <small class="text-muted italic">Ready for deploy</small>
+                    <h2 class="h5 fw-bold mb-1">${escapeHtml(item.name)}</h2>
+                    <p class="text-muted small mb-4 flex-grow-1">${escapeHtml(item.description || 'Sealed mission asset.')}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-white border-opacity-10">
+                        <span class="ph-mono small text-uppercase px-2 py-1 rounded-2"
+                              style="background: var(--accent-soft); color: var(--accent); font-size: 0.7rem;">
+                            ${escapeHtml(item.effect_type)}
+                        </span>
+                        <small class="text-success ph-mono" style="font-size: 0.72rem;">Ready for deploy</small>
                     </div>
                 </div>
             `;
@@ -78,12 +86,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // display status message
     function showAlert(type, message) {
         alertPlaceholder.innerHTML = `
-            <div class="alert alert-${type} glass-card border-0 animate-fade" role="alert">
-                ${message}
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            <div class="alert alert-${type} border-0 animate-fade d-flex justify-content-between align-items-center mb-4" role="alert">
+                <span>${escapeHtml(message)}</span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         `;
     }

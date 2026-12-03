@@ -27,12 +27,15 @@ export const state = {
         width: 40,
         height: 60,
         state: 'running',
-        color: '#0d6efd'
+        color: '#0d6efd',
+        baseColor: '#0d6efd',
+        squashX: 1,
+        squashY: 1
     },
 
     enemy: {
         distance: 100,
-        color: '#dc3545'
+        color: '#f43f5e'
     },
 
     // game effects and stats
@@ -42,6 +45,16 @@ export const state = {
     invincible: false,
     hitsTaken: 0,
     isSlamming: false,
+    isMuted: false,
+
+    // visual juice
+    particles: [],
+    shockwaves: [],
+    weather: [],
+    shakeTime: 0,
+    shakeIntensity: 0,
+    flashAlpha: 0,
+    flashColor: '#f43f5e',
 
     background: null,
     backgroundMusic: null,
@@ -51,7 +64,15 @@ export const state = {
         canvas: null,
         ctx: null,
         timeDisplay: null,
+        durationDisplay: null,
         dangerWarning: null,
-        startMessage: null
+        startMessage: null,
+        planetName: null,
+        progressFill: null,
+        progressPct: null,
+        hullPips: null,
+        hudOverlay: null,
+        statusBadges: null,
+        muteBtn: null
     }
 };

@@ -1,5 +1,12 @@
 import { state } from './game/state.js';
-import { updatePhysics } from './game/physics.js';
+import { assignObstacleVariants } from './game/obstacles.js';
+import {
+    updatePhysics,
+    spawnParticles,
+    spawnShockwave,
+    triggerShake,
+    triggerFlash
+} from './game/physics.js';
 import { render } from './game/renderer.js';
 import { bindInputs } from './game/input.js';
 import {
@@ -8,27 +15,53 @@ import {
     startGame as apiStartGame
 } from './query/api.js';
 
-// initialization
+const ITEM_META = {
+    1: { name: 'Shield', icon: 'bi-shield-fill-check', color: '#38bdf8' },
+    2: { name: 'Nitro', icon: 'bi-lightning-charge-fill', color: '#fbbf24' }
+};
 
-function initGame(data, selectedLoadout, userToken, planetId) {
-    // setup game data
+function updateHullUI() {
+    const container = state.elements.hullPips;
+    if (!container) return;
+    const pips = container.querySelectorAll('.ph-hull-pip');
+    pips.forEach((pip, idx) => {
+        pip.classList.toggle('is-damaged', idx >= (2 - state.hitsTaken));
+    });
+}
+
+function updateStatusBadges() {
+    const container = state.elements.statusBadges;
+    if (!container) return;
+    const badges = [];
+    if (state.shieldActive) {
+        badges.push('<span class="ph-mono px-2 py-0 rounded-2" style="font-size:0.65rem; background:rgba(56,189,248,0.2); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);">SHIELD</span>');
+    }
+    if (state.nitroActive) {
+        badges.push('<span class="ph-mono px-2 py-0 rounded-2" style="font-size:0.65rem; background:rgba(245,158,11,0.2); color:#fde68a; border:1px solid rgba(245,158,11,0.45);">NITRO 2X</span>');
+    }
+    container.innerHTML = badges.join('');
+}
+
+function initGame(data, selectedLoadout, userToken) {
     state.token = userToken;
     state.sessionId = null;
     state.planet = data.planetData;
-    state.obstacles = data.obstacles;
+    state.obstacles = assignObstacleVariants(
+        data.obstacles,
+        data.planetData?.order_index || data.planetData?.planet_id || 1
+    );
     state.loadout = selectedLoadout;
     state.speed = data.planetData.speed || 300;
-    state.gameToken = data.game_token; // anti-cheat token
+    state.gameToken = data.game_token;
 
-    // set background
     if (data.planetData.background_image) {
         document.body.style.backgroundImage = `url('${data.planetData.background_image}')`;
     }
 
-    // character custom styles
     if (data.character) {
         if (data.character.player_color) {
             state.player.color = data.character.player_color;
+            state.player.baseColor = data.character.player_color;
         }
         if (data.character.skin_image_url) {
             state.player.skin = new Image();
@@ -36,24 +69,21 @@ function initGame(data, selectedLoadout, userToken, planetId) {
         }
     }
 
-    // sound setup
+    // music setup
     if (state.planet) {
         let musicFile = state.planet.music_file;
 
-        // decide which music file to use
         if (!musicFile && state.planet.theme) {
             musicFile = `${state.planet.theme.toLowerCase()}.mp3`;
         }
-
         if (!musicFile && state.planet.name) {
             musicFile = `${state.planet.name.split(' ')[0].toLowerCase()}.mp3`;
         }
-
         if (!musicFile && state.planet.planet_id) {
             const idMap = {
                 1: 'terra.mp3',
-                2: 'magma.mp3',
-                3: 'frost.mp3',
+                2: 'frost.mp3',
+                3: 'magma.mp3',
                 4: 'cyber.mp3',
                 5: 'void.mp3'
             };
@@ -61,77 +91,99 @@ function initGame(data, selectedLoadout, userToken, planetId) {
         }
 
         if (musicFile) {
-            // load and play music
             const cleanFileName = musicFile.split('/').pop().split('\\').pop();
-
-            console.log("Loading music:", cleanFileName);
             state.backgroundMusic = new Audio(`/music/${cleanFileName}`);
             state.backgroundMusic.loop = true;
-            state.backgroundMusic.volume = 0.5;
-
-            state.backgroundMusic.addEventListener('error', (e) => {
-                console.error("Error loading audio:", e);
-            });
-
-        } else {
-            console.warn("No music file resolved for planet", state.planet);
+            state.backgroundMusic.volume = 0.45;
         }
     }
 
-
-    // get page elements
+    // cache DOM elements
     state.elements.canvas = document.getElementById('gameCanvas');
     state.elements.ctx = state.elements.canvas.getContext('2d');
     state.elements.timeDisplay = document.getElementById('timeDisplay');
+    state.elements.durationDisplay = document.getElementById('durationDisplay');
     state.elements.dangerWarning = document.getElementById('dangerWarning');
     state.elements.startMessage = document.getElementById('startMessage');
+    state.elements.planetName = document.getElementById('planetName');
+    state.elements.progressFill = document.getElementById('progressFill');
+    state.elements.progressPct = document.getElementById('progressPct');
+    state.elements.hullPips = document.getElementById('hullPips');
+    state.elements.hudOverlay = document.getElementById('hudOverlay');
+    state.elements.statusBadges = document.getElementById('statusBadges');
+    state.elements.muteBtn = document.getElementById('muteBtn');
 
-    // setup controls
+    // populate sector telemetry
+    if (state.elements.planetName && state.planet) {
+        const sec = state.planet.order_index ? `0${state.planet.order_index} / ` : '';
+        state.elements.planetName.textContent = `${sec}${state.planet.name}`;
+    }
+    if (state.elements.durationDisplay && state.planet) {
+        state.elements.durationDisplay.textContent = state.planet.duration_seconds || 30;
+    }
+
+    updateHullUI();
+    updateStatusBadges();
+
     bindInputs({
         onStart: startGameLoop,
         onAbandon: abandonMission,
         onRetry: retryMission,
-        onUseItem: triggerConsumable
+        onUseItem: triggerConsumable,
+        onToggleMute: toggleMute
     });
 
-    // setup item buttons
-    state.loadout.forEach((itemId, index) => {
+    // setup item buttons with clean names, icons & hotkeys
+    for (let index = 0; index < 4; index++) {
+        const itemId = state.loadout[index];
         const btn = document.getElementById(`consumable${index + 1}`);
+        if (!btn) continue;
+
         if (itemId) {
-            btn.textContent = `Asset ${itemId}`;
+            const meta = ITEM_META[Number(itemId)] || { name: `Asset ${itemId}`, icon: 'bi-box-fill', color: '#38bdf8' };
+            btn.innerHTML = `
+                <span class="consumable-hotkey">${index + 1}</span>
+                <i class="bi ${meta.icon} fs-5" style="color: ${meta.color};"></i>
+                <span class="fw-semibold">${meta.name}</span>
+            `;
             btn.disabled = false;
-            const callback = () => triggerConsumable(index);
-            btn.onclick = callback;
+            btn.onclick = () => triggerConsumable(index);
         } else {
-            btn.textContent = "Empty";
+            btn.innerHTML = `
+                <span class="consumable-hotkey">${index + 1}</span>
+                <span class="text-muted small">Empty</span>
+            `;
+            btn.disabled = true;
         }
-    });
-
-    // draw first frame
-    render();
-
-    // handle window resize
-    const callback = () => {
-        if (!state.isRunning) render();
-    };
-    window.addEventListener('resize', callback);
-}
-
-// mission control actions
-
-function startGameLoop() {
-    if (state.isRunning) return;
-
-    // start the music
-    if (state.backgroundMusic) {
-        state.backgroundMusic.play()
-            .then(() => console.log("Audio playing successfully"))
-            .catch(e => {
-                console.error("Music play blocked:", e);
-            });
     }
 
-    // grant brief safety if resuming
+    render();
+
+    window.addEventListener('resize', () => {
+        if (!state.isRunning) render();
+    });
+}
+
+function toggleMute() {
+    state.isMuted = !state.isMuted;
+    if (state.backgroundMusic) {
+        state.backgroundMusic.muted = state.isMuted;
+    }
+    if (state.elements.muteBtn) {
+        state.elements.muteBtn.innerHTML = state.isMuted
+            ? '<i class="bi bi-volume-mute-fill text-danger"></i>'
+            : '<i class="bi bi-volume-up-fill"></i>';
+    }
+}
+
+function startGameLoop() {
+    if (state.isRunning || state.isGameOver) return;
+
+    if (state.backgroundMusic) {
+        state.backgroundMusic.muted = state.isMuted;
+        state.backgroundMusic.play().catch(() => {});
+    }
+
     if (state.nitroPaused) {
         state.invincible = true;
         state.nitroPaused = false;
@@ -148,96 +200,118 @@ function startGameLoop() {
 }
 
 function gameLoop() {
-    if (state.isGameOver) return;
-    if (!state.isRunning) return;
+    if (state.isGameOver || !state.isRunning) return;
 
     const now = Date.now();
-    const deltaTime = (now - state.lastFrameTime) / 1000;
+    const rawDelta = (now - state.lastFrameTime) / 1000;
+    const deltaTime = Math.min(Math.max(rawDelta, 0), 0.05);
     state.lastFrameTime = now;
 
-    // run physics and render
-    updatePhysics(
-        deltaTime,
-        handleObstacleHit,
-        handleMissionComplete
-    );
+    updatePhysics(deltaTime, handleObstacleHit, handleMissionComplete);
     render();
 
     requestAnimationFrame(gameLoop);
 }
 
 function triggerConsumable(slotIndex) {
+    if (!state.isRunning || state.isGameOver) return;
     const btn = document.getElementById(`consumable${slotIndex + 1}`);
     if (!btn || btn.disabled) return;
 
     const itemId = state.loadout[slotIndex];
+    if (!itemId) return;
 
-    // handle item effects
-    if (itemId == 1) { // shield
+    if (Number(itemId) === 1) {
         state.shieldActive = true;
-        state.player.color = '#0dcaf0';
-    } else if (itemId == 2) { // nitro
+        state.player.color = '#38bdf8';
+        spawnShockwave(state.player.x + state.player.width / 2, state.player.y - state.player.height / 2, '#38bdf8', 95);
+        triggerFlash('#38bdf8', 0.16);
+    } else if (Number(itemId) === 2) {
         state.nitroActive = true;
         state.speed *= 2;
+        triggerShake(7, 0.25);
+        triggerFlash('#fbbf24', 0.18);
         setTimeout(() => {
             state.nitroActive = false;
             state.speed /= 2;
+            updateStatusBadges();
 
-            // pause game after nitro
+            if (state.isGameOver) return;
+
             state.isRunning = false;
             state.nitroPaused = true;
 
-            // show resume message
             const startMsg = state.elements.startMessage;
             startMsg.innerHTML = `
-                <p class="display-6 fw-bold text-white mb-2">Nitrous Depleted</p>
-                <p class="text-accent animate-pulse">Press [SPACE] to Resume</p>
+                <div class="ph-start-card animate-fade">
+                    <p class="h3 fw-bold text-white mb-2">Nitrous Depleted</p>
+                    <p class="text-accent ph-mono small animate-pulse mb-0">Press [SPACE] or Tap to Resume (1s Shield Grace)</p>
+                </div>
             `;
             startMsg.classList.remove('d-none');
-
         }, 5000);
     }
 
-    // sync with server
-    const callback = (err) => {
-        if (err) console.error("Asset usage sync failed:", err);
-    };
-    useItem(itemId, state.token, callback);
+    updateStatusBadges();
 
-    // update button style
+    useItem(itemId, state.token, (err) => {
+        if (err) console.error('Asset usage sync failed:', err);
+    });
+
     btn.disabled = true;
-    btn.textContent = "DEPLETED";
+    btn.innerHTML = `
+        <span class="consumable-hotkey">${slotIndex + 1}</span>
+        <span class="ph-mono text-muted" style="font-size: 0.65rem;">USED</span>
+    `;
     state.loadout[slotIndex] = null;
 }
 
-function handleObstacleHit(obstacle) {
-    if (state.nitroActive) return;
-    if (state.invincible) return;
+function handleObstacleHit() {
+    if (state.nitroActive || state.invincible) return;
+
     if (state.shieldActive) {
         state.shieldActive = false;
-        state.player.color = '#0d6efd';
+        state.player.color = state.player.baseColor || '#0d6efd';
+        updateStatusBadges();
+        triggerShake(8, 0.2);
+        triggerFlash('#38bdf8', 0.28);
+        spawnShockwave(state.player.x + state.player.width / 2, state.player.y - state.player.height / 2, '#38bdf8', 130);
+        spawnParticles(state.player.x + state.player.width / 2, state.player.y - state.player.height / 2, '#38bdf8', 18, {
+            minVx: -260,
+            spreadX: 520,
+            minVy: -280,
+            maxVy: 80,
+            minSize: 3,
+            maxSize: 7,
+            life: 0.5
+        });
         return;
     }
 
     state.hitsTaken++;
+    updateHullUI();
+    triggerShake(14, 0.3);
+    triggerFlash('#f43f5e', 0.36);
+    spawnParticles(state.player.x + state.player.width / 2, state.player.y - state.player.height / 2, '#f43f5e', 20, {
+        minVx: -260,
+        spreadX: 520,
+        minVy: -280,
+        maxVy: 80,
+        minSize: 3.5,
+        maxSize: 8,
+        life: 0.55
+    });
 
-    // check if game over
     if (state.hitsTaken >= 2) {
         triggerGameOver();
         return;
     }
 
-    // visual shake effect
-    state.elements.canvas.style.transform = 'translate(5px, 5px)';
-    setTimeout(() => state.elements.canvas.style.transform = 'none', 100);
-
-    // update enemy position
     if (state.enemy) {
         state.enemy.distance = Math.max(0, 100 - (state.hitsTaken * 60));
     }
 }
 
-// handle mission successful
 function handleMissionComplete() {
     state.isGameOver = true;
     const results = {
@@ -248,8 +322,7 @@ function handleMissionComplete() {
         game_token: state.gameToken
     };
 
-
-    const callback = (err, resData) => {
+    completeGame(results, state.token, (err, resData) => {
         if (err) return;
 
         if (state.backgroundMusic) {
@@ -257,46 +330,52 @@ function handleMissionComplete() {
             state.backgroundMusic.currentTime = 0;
         }
 
-        document.getElementById('victoryScreen').classList.remove('d-none');
+        const victoryEl = document.getElementById('victoryScreen');
+        victoryEl.classList.remove('d-none');
+        victoryEl.classList.add('d-flex');
 
         const points = resData.points_earned || 0;
         let htmlContent = `
-            <div class="mb-4">
-                <div class="text-uppercase small text-muted mb-2">Rewards Earned</div>
-                <span class="badge bg-warning text-dark fs-2 px-4 py-2 border border-warning shadow-sm">
-                    +${points} CREDITS
-                </span>
+            <div class="my-4 p-3 rounded-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.32);">
+                <div class="ph-mono text-uppercase small text-muted mb-1">Mission Reward</div>
+                <div class="ph-mono fw-bold fs-2 text-primary">+${points} CREDITS</div>
+            </div>
+            <div class="d-flex justify-content-center gap-4 ph-mono small text-secondary-soft mb-3">
+                <span>TIME: <strong class="text-white">${Math.floor(state.timeElapsed)}s</strong></span>
+                <span>HITS: <strong class="text-white">${state.hitsTaken}</strong></span>
             </div>
         `;
 
         if (resData.nextPlanetUnlocked) {
-            htmlContent += `<p class="text-info fw-bold fs-5 animate-pulse">New Sector Unlocked!</p>`;
+            htmlContent += '<p class="text-accent fw-semibold mb-0">New planetary sector unlocked on Starchart.</p>';
         } else if (resData.gameCompleted) {
-            htmlContent += `<p class="text-success fw-bold fs-5 animate-pulse">Galaxy Conquered!</p>`;
+            htmlContent += '<p class="text-success fw-semibold mb-0">All five planetary sectors conquered!</p>';
         }
 
         document.getElementById('unlockMessage').innerHTML = htmlContent;
-    };
-    completeGame(results, state.token, callback);
+    });
 }
 
-// handle game over
 function triggerGameOver() {
     state.isGameOver = true;
     if (state.backgroundMusic) {
         state.backgroundMusic.pause();
         state.backgroundMusic.currentTime = 0;
     }
-    document.getElementById('gameOverScreen').classList.remove('d-none');
+    const summary = document.getElementById('gameOverSummary');
+    if (summary && state.planet) {
+        summary.textContent = `Survived ${Math.floor(state.timeElapsed)}s of ${state.planet.duration_seconds}s on ${state.planet.name}.`;
+    }
+    const overEl = document.getElementById('gameOverScreen');
+    overEl.classList.remove('d-none');
+    overEl.classList.add('d-flex');
 }
 
-// reload missions with same settings
 function retryMission() {
-    const loadoutIds = state.loadout.map(id => id || 0).join(',');
+    const loadoutIds = state.loadout.map((id) => id || 0).join(',');
     window.location.href = `game.html?planet=${state.planet.planet_id}&loadout=${loadoutIds}`;
 }
 
-// return to map
 function abandonMission() {
     if (state.backgroundMusic) {
         state.backgroundMusic.pause();
@@ -304,12 +383,10 @@ function abandonMission() {
     window.location.href = 'planets.html';
 }
 
-// main mission bootloader
 document.addEventListener('DOMContentLoaded', () => {
     const userToken = localStorage.getItem('token');
     const urlParams = new URLSearchParams(window.location.search);
-
-    let planetId = urlParams.get('planet');
+    const planetId = urlParams.get('planet');
 
     if (!userToken || !planetId) {
         window.location.href = 'planets.html';
@@ -317,15 +394,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const loadoutStr = urlParams.get('loadout');
-    const selectedLoadout = loadoutStr ? loadoutStr.split(',').map(id => (id === '0' || id === '') ? null : id) : [];
+    const selectedLoadout = loadoutStr ? loadoutStr.split(',').map((id) => (id === '0' || id === '') ? null : id) : [];
 
-    // start missions
-    const callback = (err, data) => {
-        if (err || !data.planetData) {
-            alert("Deep-space uplink failed");
+    apiStartGame(planetId, userToken, (err, data) => {
+        if (err || !data || !data.planetData) {
+            alert('Deep-space uplink failed.');
             return;
         }
-        initGame(data, selectedLoadout, userToken, planetId);
-    };
-    apiStartGame(planetId, userToken, callback);
+        initGame(data, selectedLoadout, userToken);
+    });
 });

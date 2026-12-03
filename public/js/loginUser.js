@@ -4,46 +4,52 @@ import { fetchMethod } from './query/api.js';
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
     const alertPlaceholder = document.getElementById('alertPlaceholder');
+    const submitBtn = document.getElementById('loginSubmitBtn');
 
     if (loginForm) {
-        // form submission
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
             const userData = {
-                username: document.getElementById('username').value,
+                username: document.getElementById('username').value.trim(),
                 password: document.getElementById('password').value
             };
 
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Authenticating...';
+            }
+
             const callback = (error, data) => {
                 if (error) {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Launch Session';
+                    }
                     showAlert('danger', error.message || 'Login failed');
                 } else {
-                    // store token
                     localStorage.setItem('token', data.token);
                     if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
 
-                    showAlert('success', 'Authentication successful! Initiating launch...');
+                    showAlert('success', 'Authentication verified. Redirecting to Command Center...');
                     setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
+                        window.location.href = 'dashboard.html';
+                    }, 700);
                 }
             };
             loginUser(userData, callback);
         });
     }
 
-    // display status alert
     function showAlert(type, message) {
         if (!alertPlaceholder) return;
         const alert = document.createElement('div');
-        alert.className = `alert alert-${type} glass-card border-0 animate-fade`;
+        alert.className = `alert alert-${type} border-0 animate-fade mb-3`;
         alert.setAttribute('role', 'alert');
         alert.textContent = message;
         alertPlaceholder.replaceChildren(alert);
     }
 
-    // authenticate user
     function loginUser(data, callback) {
         const innerCallback = (status, ok, responseData) => {
             if (!ok) {
